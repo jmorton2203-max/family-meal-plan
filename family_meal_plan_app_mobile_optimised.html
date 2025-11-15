@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Family Meal Plan – 4 Weeks (Mobile Optimised)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card-bg: #ffffff;
+      --primary: #1f618d;
+      --primary-soft: #ebf5fb;
+      --accent: #17a589;
+      --text-main: #1b2631;
+      --text-muted: #5d6d7e;
+      --border: #d6e2f0;
+      --rating-green: #27ae60;
+      --rating-amber: #f1c40f;
+      --rating-red: #e74c3c;
+      --shadow-soft: 0 6px 20px rgba(0,0,0,0.06);
+      --radius-card: 18px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #ebf5fb 0, #f5f7fb 40%, #ffffff 100%);
+      color: var(--text-main);
+    }
+
+    .app-shell {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 8px 8px 24px;
+    }
+
+    header {
+      text-align: center;
+      padding: 6px 4px 14px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      letter-spacing: 0.02em;
+      color: var(--primary);
+    }
+
+    header p {
+      margin: 4px 0 0;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .pill-strip {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 8px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.9);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      max-width: 100%;
+    }
+
+    .pill-strip span {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f0f4fb;
+    }
+
+    /* Week selector */
+    .week-selector-wrapper {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 4px 0 6px;
+      background: linear-gradient(to bottom, rgba(245,247,251,0.98), rgba(245,247,251,0.9), transparent);
+      backdrop-filter: blur(12px);
+    }
+
+    .week-selector {
+      display: flex;
+      gap: 8px;
+      margin: 4px 0 4px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .week-selector::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .week-selector::-webkit-scrollbar-thumb {
+      background: #d6e2f0;
+      border-radius: 999px;
+    }
+
+    .week-chip {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.95);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+      transition: all 0.18s ease-out;
+      backdrop-filter: blur(10px);
+      min-width: 90px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .week-chip span {
+      display: none; /* hide long focus text on mobile for compactness */
+    }
+
+    .week-chip.active {
+      background: linear-gradient(135deg, var(--primary), #2980b9);
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(31,97,141,0.35);
+      transform: translateY(-1px);
+    }
+
+    /* Filters */
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 2px 0 10px;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .filter-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .filter-toggle input {
+      margin: 0;
+    }
+
+    /* Legend card */
+    .legend-card {
+      background: rgba(255,255,255,0.95);
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+      border: 1px solid rgba(214,226,240,0.8);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: minmax(0,1fr);
+      gap: 4px;
+    }
+
+    .legend-title {
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 1px;
+      font-size: 0.78rem;
+    }
+
+    /* Shopping list card */
+    .shopping-card {
+      background: rgba(255,255,255,0.97);
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(214,226,240,0.9);
+    }
+
+    .shopping-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .shopping-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .shopping-chip {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .shopping-body {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      max-height: 110px;
+      overflow-y: auto;
+      padding-right: 4px;
+      white-space: pre-line;
+    }
+
+    .shopping-actions {
+      margin-top: 6px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-copy {
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), #1abc9c);
+      color: white;
+      box-shadow: 0 4px 10px rgba(23,162,137,0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-copy:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 6px rgba(23,162,137,0.25);
+    }
+
+    .copy-status {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* Day cards */
+    .days-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .day-card {
+      background: rgba(255,255,255,0.98);
+      border-radius: 14px;
+      padding: 8px 10px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(214,226,240,0.9);
+    }
+
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 6px;
+    }
+
+    .day-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--primary);
+      letter-spacing: 0.02em;
+    }
+
+    .day-badge {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .meal-rows {
+      display: grid;
+      grid-template-columns: minmax(0,1fr);
+      gap: 6px;
+    }
+
+    .meal-row {
+      background: #f8fbff;
+      border-radius: 10px;
+      padding: 6px 7px;
+      border: 1px solid rgba(214,226,240,0.9);
+    }
+
+    .meal-main {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      align-items: flex-start;
+    }
+
+    .meal-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .meal-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin: 0;
+      text-decoration: underline;
+      cursor: pointer;
+      color: var(--primary);
+    }
+
+    .meal-name:hover {
+      color: #145a86;
+    }
+
+    .meal-meta {
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+
+    .badge {
+      font-size: 0.65rem;
+      border-radius: 999px;
+      padding: 1px 6px;
+      border: 1px solid rgba(214,226,240,0.9);
+      background: white;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .badge-cuisine {
+      border-color: rgba(23,162,137,0.35);
+      color: var(--accent);
+      background: rgba(23,162,137,0.06);
+    }
+
+    .badge-rating-green {
+      border-color: rgba(39,174,96,0.4);
+      color: var(--rating-green);
+      background: rgba(39,174,96,0.06);
+    }
+
+    .badge-rating-amber {
+      border-color: rgba(241,196,15,0.4);
+      color: var(--rating-amber);
+      background: rgba(241,196,15,0.06);
+    }
+
+    .badge-rating-red {
+      border-color: rgba(231,76,60,0.4);
+      color: var(--rating-red);
+      background: rgba(231,76,60,0.06);
+    }
+
+    .meal-notes {
+      margin-top: 3px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .fav-btn {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 1.1rem;
+      color: #d0d3d4;
+      padding: 0 0 0 4px;
+      flex-shrink: 0;
+    }
+
+    .fav-btn.active {
+      color: #f1c40f;
+    }
+
+    /* Notes */
+    .note-area {
+      margin-top: 6px;
+    }
+
+    .note-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .note-textarea {
+      width: 100%;
+      min-height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 4px 6px;
+      font-size: 0.75rem;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    /* Recipe modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      padding: 0;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      width: 100%;
+      max-height: 70vh;
+      border-radius: 16px 16px 0 0;
+      box-shadow: 0 -8px 24px rgba(0,0,0,0.35);
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .modal-close {
+      border: none;
+      background: transparent;
+      font-size: 1.3rem;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      padding-right: 4px;
+      font-size: 0.8rem;
+      color: var(--text-main);
+    }
+
+    .modal-section-title {
+      font-weight: 600;
+      margin: 6px 0 4px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 0.7rem;
+    }
+
+    .modal-body ul, .modal-body ol {
+      margin: 0 0 6px 18px;
+      padding: 0;
+    }
+
+    .modal-body li {
+      margin-bottom: 3px;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* Slightly larger screens – keep things roomy */
+    @media (min-width: 640px) {
+      header h1 {
+        font-size: 1.7rem;
+      }
+      header p {
+        font-size: 0.9rem;
+      }
+      .pill-strip {
+        font-size: 0.75rem;
+      }
+      .week-chip span {
+        display: inline-block;
+        font-size: 0.75rem;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: #f0f4fb;
+      }
+      .modal {
+        max-width: 480px;
+        border-radius: 18px;
+        max-height: 80vh;
+      }
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <h1>Family Meal Plan · 4 Weeks</h1>
+      <p>Tap a week, then tap any meal for the full recipe. Built for mobile.</p>
+      <div class="pill-strip">
+        <span>Cuisines: MEX · ITA · IND · SPA · BRI · OTH</span>
+        <span>Allergens: GF · DF · NF · EF · SF · VF · VGN</span>
+        <span>Kid rating: GREEN · AMBER · RED</span>
+      </div>
+    </header>
+
+    <div class="week-selector-wrapper">
+      <div class="week-selector" id="weekSelector"></div>
+      <div class="filters-bar">
+        <label class="filter-toggle">
+          <input type="checkbox" id="filterKidApproved" />
+          Kid-approved only (GREEN)
+        </label>
+        <label class="filter-toggle">
+          <input type="checkbox" id="filterFavourites" />
+          Favourites only
+        </label>
+      </div>
+    </div>
+
+    <div class="legend-card">
+      <div class="legend-grid">
+        <div>
+          <div class="legend-title">Cuisine codes</div>
+          <div>MEX = Mexican · ITA = Italian · IND = Indian · SPA = Spanish · BRI = British · OTH = Other</div>
+        </div>
+        <div>
+          <div class="legend-title">Allergen tags</div>
+          <div>GF = Gluten-Free · DF = Dairy-Free · NF = Nut-Free · EF = Egg-Free · SF = Soy-Free · VF = Vegetarian · VGN = Vegan</div>
+        </div>
+        <div>
+          <div class="legend-title">Kid-friendly rating</div>
+          <div>GREEN = very kid-friendly · AMBER = needs small adjustment · RED = not ideal for toddlers</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="shoppingCard" class="shopping-card">
+      <div class="shopping-header">
+        <div>
+          <div class="shopping-title">Weekly Shopping List</div>
+          <div class="shopping-chip" id="shoppingWeekLabel">Week 1</div>
+        </div>
+        <div class="shopping-actions">
+          <button class="btn-copy" type="button" id="copyButton">Copy list</button>
+          <span class="copy-status" id="copyStatus"></span>
+        </div>
+      </div>
+      <div class="shopping-body" id="shoppingBody"></div>
+    </div>
+
+    <div id="weekContainer" class="days-grid"></div>
+
+    <footer>
+      <div>Tip: Add this page to your home screen for 1-tap access.</div>
+    </footer>
+  </div>
+
+  <!-- Recipe modal -->
+  <div id="recipeModalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="recipeTitle">Recipe</div>
+        <button class="modal-close" id="recipeCloseBtn" aria-label="Close recipe">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section-title">Ingredients</div>
+        <ul id="recipeIngredients"></ul>
+        <div class="modal-section-title">Instructions</div>
+        <ol id="recipeSteps"></ol>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Recipe database (example entries; others fall back to a generic template)
+    const recipeData = {
+      "Porridge with Banana & Chia": {
+        ingredients: [
+          "80g porridge oats",
+          "250–300ml milk or plant milk",
+          "1 ripe banana, sliced",
+          "1 tbsp chia seeds",
+          "Optional: small drizzle of honey (adults)"
+        ],
+        steps: [
+          "Add oats and milk to a small saucepan.",
+          "Bring to a gentle simmer, stirring often for 5–7 minutes until thick and creamy.",
+          "Pour into bowls, top with banana slices and chia seeds.",
+          "Sweeten adults’ portions lightly if desired; keep child’s portion unsweetened or very lightly sweetened."
+        ]
+      },
+      "Chicken Caesar Wraps": {
+        ingredients: [
+          "2 cooked chicken breasts, sliced or shredded",
+          "4 wholemeal wraps",
+          "2 large handfuls lettuce, shredded",
+          "3–4 tbsp light Caesar dressing",
+          "Optional: grated hard cheese"
+        ],
+        steps: [
+          "Lay each wrap flat and spread a thin layer of Caesar dressing.",
+          "Add lettuce and chicken down the centre.",
+          "Sprinkle a little grated cheese if using.",
+          "Roll up tightly, folding in the sides, then slice in half for adults or into smaller pieces for children.",
+          "For packed lunches, wrap snugly in foil or compostable wrap."
+        ]
+      },
+      "Mini Chicken Wrap, Cucumber, Grapes, Yogurt": {
+        ingredients: [
+          "1 small tortilla or half a wrap",
+          "2–3 tbsp cooked chicken, finely chopped",
+          "A few soft lettuce shreds (optional)",
+          "3–4 cucumber sticks",
+          "A small handful seedless grapes, halved lengthways",
+          "1 small pot natural yogurt"
+        ],
+        steps: [
+          "Fill the wrap with chopped chicken and lettuce, roll firmly and slice into bite-size pieces.",
+          "Cut cucumber into thin sticks or very small batons.",
+          "Slice grapes lengthways to reduce choking risk.",
+          "Pack wrap, cucumber, grapes and yogurt in separate little sections or pots."
+        ]
+      },
+      "Beef Tacos": {
+        ingredients: [
+          "400g lean beef mince",
+          "1 small onion, finely diced",
+          "1 mild taco seasoning sachet (or homemade)",
+          "6–8 soft tortillas or taco shells",
+          "Toppings: grated cheese, lettuce, tomato, mild salsa, avocado"
+        ],
+        steps: [
+          "Gently fry onion until soft, then add beef mince and cook until browned, breaking up lumps.",
+          "Drain excess fat if needed. Stir in taco seasoning and a splash of water, simmer for 5–10 minutes until thickened.",
+          "Warm tortillas or shells according to packet instructions.",
+          "Serve beef in a bowl with toppings on the side so everyone can build their own.",
+          "For little ones, use soft tortillas, add a small amount of beef and very soft toppings, roll into a small wrap."
+        ]
+      },
+      "Scrambled Eggs on Toast": {
+        ingredients: [
+          "4 eggs",
+          "2–3 tbsp milk",
+          "4 slices wholemeal bread",
+          "1 tsp butter or oil",
+          "Optional: small knob of butter for finishing"
+        ],
+        steps: [
+          "Crack eggs into a bowl, add milk and whisk lightly.",
+          "Toast the bread and optionally butter lightly.",
+          "Warm a non-stick pan with a little butter or oil on low–medium heat.",
+          "Pour in eggs and gently stir with a spatula until just set and soft.",
+          "Serve eggs on toast; cut into strips for children."
+        ]
+      },
+      "Lentil & Vegetable Soup": {
+        ingredients: [
+          "1 tbsp olive oil",
+          "1 onion, diced",
+          "2 carrots, diced",
+          "1 stick celery, diced (optional)",
+          "150g red lentils, rinsed",
+          "1 tin chopped tomatoes (optional)",
+          "1L low-salt vegetable stock or water"
+        ],
+        steps: [
+          "Heat oil in a large saucepan and gently fry onion, carrot and celery for 5–8 minutes until softened.",
+          "Add rinsed lentils and stir for 1 minute.",
+          "Pour in stock (and tomatoes if using), bring to the boil then reduce to a simmer.",
+          "Cook for 20–25 minutes until lentils are soft.",
+          "Blend partially for younger children if a smoother texture is preferred; check seasoning for adults at the table rather than in the pot."
+        ]
+      },
+      "Mild Lentil Soup, Bread, Apple Slices": {
+        ingredients: [
+          "1 child-sized portion of lentil & veg soup",
+          "1 small slice or half slice of soft wholemeal bread",
+          "1 small apple"
+        ],
+        steps: [
+          "Warm the lentil soup and pour into a small thermos; close firmly.",
+          "Cut bread into small pieces or fingers.",
+          "Core and slice the apple; peel if your child prefers.",
+          "Pack everything into the lunchbox so the soup thermos stays upright."
+        ]
+      },
+      "Baked Salmon with Pesto Pasta": {
+        ingredients: [
+          "4 salmon fillets",
+          "250–300g pasta (small shapes for kids)",
+          "2–3 tbsp green pesto",
+          "1 small head broccoli, cut into small florets",
+          "Olive oil, pepper, lemon wedges (optional)"
+        ],
+        steps: [
+          "Preheat oven to 180°C (fan). Place salmon on a lined tray, drizzle with a little olive oil.",
+          "Bake for 12–15 minutes until cooked through and just flaky.",
+          "Meanwhile, cook pasta according to packet instructions; add broccoli florets for the last 4–5 minutes.",
+          "Drain pasta and broccoli, then stir through pesto with a splash of cooking water if needed.",
+          "Flake salmon carefully, removing any bones, and serve on top or mixed through the pasta for children."
+        ]
+      }
+    };
+
+    // 4-week meal data with shopping lists (same as previous version)
+    const mealData = [
+      {
+        id: "week1",
+        name: "Week 1",
+        focus: "Getting started · mostly familiar British + a bit of MEX/IND/SPA",
+        shoppingList: [
+          "PRODUCE: bananas, berries, oranges, apples, grapes, avocados, cherry tomatoes, carrots, cucumber, potatoes, sweet potatoes, onions, garlic, mixed veg for roasting, salad leaves, peas",
+          "PROTEIN: chicken breasts, whole chicken, lean beef mince, salmon fillets, eggs, tuna (tinned)",
+          "GRAINS & BAKERY: porridge oats, wholemeal bread, wholemeal wraps, soft tortillas, pizza bases or flour & yeast, couscous, pasta, rice",
+          "DAIRY / CHILLED: milk or plant milk, natural yogurt, cheese (block or grated), butter",
+          "TINNED / JARS: chopped tomatoes, passata, sweetcorn, lentils (tinned or dried), chickpeas (if used), mild salsa",
+          "PANTRY & EXTRAS: olive oil, mild taco seasoning, korma paste, stock cubes, pesto, tomato puree, herbs & mild spices, honey, raisins, baking basics for muffins/pancakes"
+        ],
+        days: [
+          {
+            name: "Monday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Porridge with Banana & Chia",
+              cuisine: "BRI",
+              allergens: ["GF", "DF", "NF", "VGN"],
+              kidRating: "GREEN",
+              notes: "Use gluten-free oats and plant milk to keep it GF/DF."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Chicken Caesar Wraps",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "AMBER",
+              notes: "Keep dressing light for younger palates."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Mini Chicken Wrap, Cucumber, Grapes, Yogurt",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Slice grapes lengthways; use full-fat yogurt."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Beef Tacos",
+              cuisine: "MEX",
+              allergens: ["NF"],
+              kidRating: "AMBER",
+              notes: "Use mild seasoning and soft tortillas; serve toppings separately."
+            }
+          },
+          {
+            name: "Tuesday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Scrambled Eggs on Toast",
+              cuisine: "BRI",
+              allergens: ["NF", "SF"],
+              kidRating: "GREEN",
+              notes: "Cut toast into strips; keep eggs soft."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Lentil & Vegetable Soup",
+              cuisine: "OTH",
+              allergens: ["GF", "DF", "NF", "VGN"],
+              kidRating: "GREEN",
+              notes: "Blend slightly for smoother texture if needed."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Mild Lentil Soup, Bread, Apple Slices",
+              cuisine: "OTH",
+              allergens: ["NF", "VGN"],
+              kidRating: "GREEN",
+              notes: "Use a small thermos; peel apples if needed."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Baked Salmon with Pesto Pasta",
+              cuisine: "ITA",
+              allergens: ["NF"],
+              kidRating: "AMBER",
+              notes: "Use a small amount of pesto; flake salmon well and remove any bones."
+            }
+          },
+          {
+            name: "Wednesday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Yogurt & Granola with Fruit",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Choose softer granola or soak briefly for toddlers."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Spanish Tortilla (Egg & Potato)",
+              cuisine: "SPA",
+              allergens: ["GF", "NF"],
+              kidRating: "GREEN",
+              notes: "Cut into finger-sized wedges."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Tortilla Wedges, Cherry Tomatoes, Orange Slices",
+              cuisine: "SPA",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Quarter tomatoes; remove seeds if needed."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Chicken Korma with Rice",
+              cuisine: "IND",
+              allergens: ["GF", "NF"],
+              kidRating: "AMBER",
+              notes: "Keep sauce very mild; rice slightly sticky for easy spooning."
+            }
+          },
+          {
+            name: "Thursday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Wholemeal Pancakes with Fruit",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "AMBER",
+              notes: "Serve with fruit instead of syrup for kids."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Tuna & Sweetcorn Sandwiches",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Use wholemeal bread; go easy on mayonnaise."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Tuna Sandwich, Carrot Sticks, Raisins",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Grate carrots for very young children."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Shepherd’s Pie with Peas",
+              cuisine: "BRI",
+              allergens: ["GF*", "NF"],
+              kidRating: "GREEN",
+              notes: "GF if thickened without wheat flour; mash very smooth."
+            }
+          },
+          {
+            name: "Friday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Smoothie Bowls",
+              cuisine: "BRI",
+              allergens: ["GF", "DF", "NF", "VGN"],
+              kidRating: "GREEN",
+              notes: "Keep toppings soft (banana slices, oats)."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Roast Vegetable Couscous",
+              cuisine: "OTH",
+              allergens: ["NF", "VGN"],
+              kidRating: "GREEN",
+              notes: "Cut vegetables small and soft-roast."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Mini Couscous Pot, Cheese Cubes, Apple",
+              cuisine: "OTH",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Choose small pasta-like couscous for easier eating."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Spanish-Style Chicken Paella",
+              cuisine: "SPA",
+              allergens: ["GF", "NF"],
+              kidRating: "GREEN",
+              notes: "Use mild seasoning; ensure rice is soft."
+            }
+          },
+          {
+            name: "Saturday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Avocado Toast with Egg",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Mash avocado very smooth; cut toast into strips."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Tomato Soup & Grilled Cheese",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "AMBER",
+              notes: "Let soup cool slightly; grill sandwich lightly."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "—",
+              cuisine: "BRI",
+              allergens: [],
+              kidRating: "GREEN",
+              notes: "Packed lunch not needed at weekend."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Homemade Pizza Night",
+              cuisine: "ITA",
+              allergens: ["NF"],
+              kidRating: "AMBER",
+              notes: "Offer simple toppings (cheese, sweetcorn) for kids."
+            }
+          },
+          {
+            name: "Sunday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Berry Muffins with Yogurt",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Use low-sugar muffins; crumble if easier to eat."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Roast Chicken with Veg",
+              cuisine: "BRI",
+              allergens: ["GF", "NF"],
+              kidRating: "GREEN",
+              notes: "Serve chicken shredded with plenty of gravy."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "—",
+              cuisine: "BRI",
+              allergens: [],
+              kidRating: "GREEN",
+              notes: "Packed lunch not needed at weekend."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Veggie Pasta",
+              cuisine: "ITA",
+              allergens: ["NF", "VF"],
+              kidRating: "GREEN",
+              notes: "Use small pasta shapes; vegetables finely chopped."
+            }
+          }
+        ]
+      },
+      {
+        id: "week2",
+        name: "Week 2",
+        focus: "More beans & lentils · gentle variety",
+        shoppingList: [
+          "PRODUCE: bananas, berries, pears, apples, salad leaves, tomatoes, cucumbers, carrots, peppers, onions, garlic, spinach, mushrooms, potatoes, sweet potatoes, herbs",
+          "PROTEIN: chicken breasts, turkey mince, eggs, tuna, cheese, natural yogurt",
+          "PULSES: red lentils, chickpeas, black beans",
+          "GRAINS & BAKERY: porridge oats, wholemeal bread, wraps, rice, couscous, pasta, naan bread",
+          "DAIRY / CHILLED: milk or plant milk, yogurt, cheese, butter",
+          "TINNED / JARS: chopped tomatoes, passata, mild salsa, stock cubes",
+          "PANTRY & EXTRAS: spices for curry/dal (cumin, turmeric), mild curry paste, olive oil, nuts or seed butter, flour, baking basics"
+        ],
+        days: [
+          {
+            name: "Monday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Overnight Oats with Berries",
+              cuisine: "BRI",
+              allergens: ["GF", "DF*", "NF", "VGN*"],
+              kidRating: "GREEN",
+              notes: "Use GF oats & plant milk to keep GF/DF."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Chicken & Avocado Salad",
+              cuisine: "BRI",
+              allergens: ["GF", "NF"],
+              kidRating: "GREEN",
+              notes: "Serve child portion deconstructed on plate."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Chicken Salad Pot, Soft Pita, Banana",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Cut chicken and pita into bite-sized pieces."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Indian Dal with Rice",
+              cuisine: "IND",
+              allergens: ["GF", "DF", "NF", "VGN"],
+              kidRating: "GREEN",
+              notes: "Cook lentils until very soft; keep spice level low."
+            }
+          },
+          {
+            name: "Tuesday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Veg Omelette",
+              cuisine: "BRI",
+              allergens: ["GF", "NF", "SF"],
+              kidRating: "GREEN",
+              notes: "Chop vegetables finely; cook omelette soft, not rubbery."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Spanish Chickpea Stew",
+              cuisine: "SPA",
+              allergens: ["GF", "DF", "NF", "VGN"],
+              kidRating: "GREEN",
+              notes: "Spoon extra broth for kids for easier swallowing."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Chickpea Stew (Thermos), Soft Bread",
+              cuisine: "SPA",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Mash chickpeas lightly for a smoother texture."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Turkey Meatballs with Tomato Sauce",
+              cuisine: "ITA",
+              allergens: ["NF"],
+              kidRating: "AMBER",
+              notes: "Keep sauce simple and mild; cut meatballs small."
+            }
+          },
+          {
+            name: "Wednesday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Fruit & Yogurt Parfait",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Layer soft fruit pieces; avoid crunchy toppings."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Mexican Black Bean Bowl",
+              cuisine: "MEX",
+              allergens: ["GF", "DF", "NF", "VGN"],
+              kidRating: "GREEN",
+              notes: "Keep spices low; add plain rice for kids."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Rice, Beans, Cheese, Mild Salsa",
+              cuisine: "MEX",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Serve salsa separately for dipping."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Baked Cod with Sweet Potato Mash",
+              cuisine: "BRI",
+              allergens: ["GF", "NF"],
+              kidRating: "GREEN",
+              notes: "Mash sweet potato very smoothly; check for bones carefully."
+            }
+          },
+          {
+            name: "Thursday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Toast with Nut or Seed Butter",
+              cuisine: "BRI",
+              allergens: ["DF"],
+              kidRating: "RED",
+              notes: "Contains nuts; swap for seed butter if needed."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Vegetable Quiche",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "AMBER",
+              notes: "Serve cold or room temp for packed lunches."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Quiche Slices, Cucumber, Berries",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "AMBER",
+              notes: "Cut quiche into little squares."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Chicken Tikka with Naan & Salad",
+              cuisine: "IND",
+              allergens: ["GF*", "NF"],
+              kidRating: "AMBER",
+              notes: "Use very mild marinade; naan usually not GF."
+            }
+          },
+          {
+            name: "Friday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Smoothie & Wholegrain Muffin",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Use low-sugar muffins; blend smoothie smooth."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Couscous & Roasted Pepper Bowl",
+              cuisine: "OTH",
+              allergens: ["NF", "VGN"],
+              kidRating: "GREEN",
+              notes: "Serve peppers very soft."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Couscous with Chickpeas & Cheese Cubes",
+              cuisine: "OTH",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Add extra olive oil to keep couscous moist."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Chicken & Potato Tray Bake",
+              cuisine: "BRI",
+              allergens: ["GF", "NF"],
+              kidRating: "AMBER",
+              notes: "Cut potatoes small; avoid very crispy edges for toddlers."
+            }
+          },
+          {
+            name: "Saturday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Scrambled Eggs & Mushrooms",
+              cuisine: "BRI",
+              allergens: ["GF", "NF", "SF"],
+              kidRating: "GREEN",
+              notes: "Chop mushrooms small; cook them soft."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Veggie Quesadillas",
+              cuisine: "MEX",
+              allergens: ["NF"],
+              kidRating: "AMBER",
+              notes: "Let cool slightly; cut into wedges."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "—",
+              cuisine: "BRI",
+              allergens: [],
+              kidRating: "GREEN",
+              notes: "No packed lunch needed at weekend."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Pea & Parmesan Risotto",
+              cuisine: "ITA",
+              allergens: ["NF", "VF"],
+              kidRating: "GREEN",
+              notes: "Keep texture creamy and loose."
+            }
+          },
+          {
+            name: "Sunday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Banana Waffles",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Serve with fruit instead of syrup."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Slow-Cooked Beef Stew",
+              cuisine: "OTH",
+              allergens: ["GF", "NF"],
+              kidRating: "AMBER",
+              notes: "Ensure meat is very tender and easy to chew."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "—",
+              cuisine: "BRI",
+              allergens: [],
+              kidRating: "GREEN",
+              notes: "No packed lunch needed at weekend."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Light Salad & Leftovers",
+              cuisine: "OTH",
+              allergens: [],
+              kidRating: "GREEN",
+              notes: "Offer soft parts of leftover dishes first."
+            }
+          }
+        ]
+      },
+      {
+        id: "week3",
+        name: "Week 3",
+        focus: "Comfort favourites · more variety",
+        shoppingList: [
+          "PRODUCE: bananas, berries, peaches, strawberries, salad leaves, tomatoes, cucumber, carrots, peppers, onions, garlic, potatoes, sweet potatoes, herbs",
+          "PROTEIN: chicken breasts, beef mince, pork joint, eggs, tuna, cheese, yogurt",
+          "PULSES: lentils, beans (mixed / kidney / black)",
+          "GRAINS & BAKERY: muesli, porridge oats, bread, wraps, pasta, rice, burger buns",
+          "DAIRY / CHILLED: milk/plant milk, yogurt, cheese, butter, cream (for Alfredo if used)",
+          "TINNED / JARS: chopped tomatoes, passata, pesto, stock cubes",
+          "PANTRY & EXTRAS: flour, sugar, baking powder, oils, herbs & mild spices"
+        ],
+        days: [
+          {
+            name: "Monday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Muesli with Milk",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Soak briefly if muesli is very crunchy."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Tuna Pasta Salad",
+              cuisine: "ITA",
+              allergens: ["NF"],
+              kidRating: "AMBER",
+              notes: "Use small pasta shapes; avoid too much raw onion."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Tuna Pasta Pot, Carrot Sticks, Fruit Pot",
+              cuisine: "ITA",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Keep carrot sticks thin; fruit soft."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Mexican Enchiladas",
+              cuisine: "MEX",
+              allergens: ["NF"],
+              kidRating: "AMBER",
+              notes: "Use mild sauce; cut enchiladas into small pieces."
+            }
+          },
+          {
+            name: "Tuesday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Boiled Eggs & Toast Soldiers",
+              cuisine: "BRI",
+              allergens: ["NF", "SF"],
+              kidRating: "GREEN",
+              notes: "Use soft yolks; cut toast into thin strips."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Lentil Salad with Feta",
+              cuisine: "OTH",
+              allergens: ["GF", "DF*", "NF", "VGN*"],
+              kidRating: "GREEN",
+              notes: "For kids, serve lentils warm and softer, feta crumbled."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Lentil Salad, Crackers, Pear",
+              cuisine: "OTH",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Chop pear small; choose soft crackers."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Cottage Pie with Peas",
+              cuisine: "BRI",
+              allergens: ["GF*", "NF"],
+              kidRating: "GREEN",
+              notes: "GF if thickened without flour; mash potato very smooth."
+            }
+          },
+          {
+            name: "Wednesday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Greek Yogurt with Peach",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Peel peach for younger children."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Spanish Rice & Beans",
+              cuisine: "SPA",
+              allergens: ["GF", "DF", "NF", "VGN"],
+              kidRating: "GREEN",
+              notes: "Keep seasoning mild."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Rice & Beans, Cheese, Strawberries",
+              cuisine: "SPA",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Slice strawberries small."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Italian Chicken Alfredo",
+              cuisine: "ITA",
+              allergens: ["NF"],
+              kidRating: "AMBER",
+              notes: "Use lighter sauce; cut chicken small."
+            }
+          },
+          {
+            name: "Thursday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Fruit Smoothie",
+              cuisine: "OTH",
+              allergens: ["GF", "DF", "NF", "VGN"],
+              kidRating: "GREEN",
+              notes: "Blend until completely smooth."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Vegetable Soup & Wholemeal Rolls",
+              cuisine: "OTH",
+              allergens: ["NF", "VGN*"],
+              kidRating: "GREEN",
+              notes: "Offer soup thicker for easier spooning."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Veg Soup (Thermos), Grapes, Yogurt",
+              cuisine: "OTH",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Cut grapes lengthways."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Indian Butter Chicken with Naan",
+              cuisine: "IND",
+              allergens: ["GF*", "NF"],
+              kidRating: "AMBER",
+              notes: "Use very mild spice; naan not GF."
+            }
+          },
+          {
+            name: "Friday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Porridge with Cinnamon",
+              cuisine: "BRI",
+              allergens: ["GF", "DF*", "NF", "VGN*"],
+              kidRating: "GREEN",
+              notes: "Go easy on cinnamon for younger children."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Veggie Wrap",
+              cuisine: "OTH",
+              allergens: ["NF", "VGN*"],
+              kidRating: "GREEN",
+              notes: "Avoid very crunchy veg inside wraps."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Veg Wrap, Cucumber Sticks, Orange Slices",
+              cuisine: "OTH",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Peel orange fully; slice into segments."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Spanish Baked Fish & Veg",
+              cuisine: "SPA",
+              allergens: ["GF", "NF"],
+              kidRating: "GREEN",
+              notes: "Flake fish carefully to remove bones."
+            }
+          },
+          {
+            name: "Saturday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Pancakes with Berries",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Serve berries soft and cut small."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Omelettes",
+              cuisine: "BRI",
+              allergens: ["GF", "NF"],
+              kidRating: "GREEN",
+              notes: "Add finely chopped veg; avoid over-browning."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "—",
+              cuisine: "BRI",
+              allergens: [],
+              kidRating: "GREEN",
+              notes: "No packed lunch needed at weekend."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Homemade Burgers & Sweet Potato Fries",
+              cuisine: "BRI",
+              allergens: ["GF*", "NF"],
+              kidRating: "AMBER",
+              notes: "Offer burger without bun if easier; fries soft, not crispy."
+            }
+          },
+          {
+            name: "Sunday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Scones & Fruit",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "AMBER",
+              notes: "Serve with fruit and minimal jam."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Roast Pork with Veg",
+              cuisine: "BRI",
+              allergens: ["GF", "NF"],
+              kidRating: "AMBER",
+              notes: "Cut meat very small; plenty of gravy."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "—",
+              cuisine: "BRI",
+              allergens: [],
+              kidRating: "GREEN",
+              notes: "No packed lunch needed at weekend."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Pasta with Pesto",
+              cuisine: "ITA",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Use a mild pesto and small pasta shapes."
+            }
+          }
+        ]
+      },
+      {
+        id: "week4",
+        name: "Week 4",
+        focus: "Mix of favourites & new dishes",
+        shoppingList: [
+          "PRODUCE: bananas, berries, apples, salad leaves, tomatoes, cucumber, carrots, peppers, onions, garlic, spinach, potatoes, sweet potatoes, lemons, herbs",
+          "PROTEIN: chicken breasts, salmon fillets, white fish, eggs, cheese, yogurt",
+          "PULSES: chickpeas, mixed beans (if desired)",
+          "GRAINS & BAKERY: bread, wraps, pasta, rice, lasagna sheets, quinoa",
+          "DAIRY / CHILLED: milk/plant milk, yogurt, cheese, butter",
+          "TINNED / JARS: chopped tomatoes, passata, pesto, curry paste, stock cubes",
+          "PANTRY & EXTRAS: flour, sugar, baking powder, oils, mild spices, seeds or nuts (if used)"
+        ],
+        days: [
+          {
+            name: "Monday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Scrambled Eggs on Toast",
+              cuisine: "BRI",
+              allergens: ["NF", "SF"],
+              kidRating: "GREEN",
+              notes: "Soft scramble; thin toast strips."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Chicken & Quinoa Salad",
+              cuisine: "OTH",
+              allergens: ["GF", "NF"],
+              kidRating: "GREEN",
+              notes: "Deconstruct for kids (chicken, quinoa, veg separate)."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Chicken & Quinoa Pot, Grapes",
+              cuisine: "OTH",
+              allergens: ["GF", "NF"],
+              kidRating: "GREEN",
+              notes: "Cut grapes lengthways."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Lasagna",
+              cuisine: "ITA",
+              allergens: ["NF"],
+              kidRating: "AMBER",
+              notes: "Serve a softer, saucy slice; cool slightly first."
+            }
+          },
+          {
+            name: "Tuesday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Yogurt, Banana & Oats",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Soak oats a little to soften."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Spanish Chickpea & Spinach Stew",
+              cuisine: "SPA",
+              allergens: ["GF", "DF", "NF", "VGN"],
+              kidRating: "GREEN",
+              notes: "Chop spinach finely."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Chickpeas & Rice, Apple Slices",
+              cuisine: "SPA",
+              allergens: ["GF", "NF"],
+              kidRating: "GREEN",
+              notes: "Peel apple; cut into small slices."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Vegetable Curry with Rice",
+              cuisine: "IND",
+              allergens: ["GF", "DF", "NF", "VGN"],
+              kidRating: "GREEN",
+              notes: "Keep very mild; vegetables soft."
+            }
+          },
+          {
+            name: "Wednesday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Smoothie Bowls",
+              cuisine: "OTH",
+              allergens: ["GF", "DF", "NF", "VGN"],
+              kidRating: "GREEN",
+              notes: "Keep toppings soft and minimal."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Burrito Bowls",
+              cuisine: "MEX",
+              allergens: ["GF", "NF", "DF*"],
+              kidRating: "GREEN",
+              notes: "Offer plainer components to kids (rice, beans, a little cheese)."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Rice, Beans & Cheese",
+              cuisine: "MEX",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Serve warm in a thermos if possible."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Fish Pie",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "AMBER",
+              notes: "Mash topping well; check for bones carefully."
+            }
+          },
+          {
+            name: "Thursday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Banana Bread",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Serve with fruit; avoid thick butter layer for toddlers."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Tomato & Mozzarella Sandwiches",
+              cuisine: "ITA",
+              allergens: ["NF", "VF"],
+              kidRating: "AMBER",
+              notes: "For kids, deconstruct into tomato slices and cheese cubes."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Mini Caprese Sandwich, Carrot Sticks",
+              cuisine: "ITA",
+              allergens: ["NF"],
+              kidRating: "AMBER",
+              notes: "Use soft bread; thin carrot sticks."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Chicken Fajitas",
+              cuisine: "MEX",
+              allergens: ["NF"],
+              kidRating: "AMBER",
+              notes: "Offer chicken and peppers separately with soft wraps."
+            }
+          },
+          {
+            name: "Friday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Oat Waffles",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Serve with fruit instead of syrup."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Roasted Veggie Pasta",
+              cuisine: "ITA",
+              allergens: ["NF", "VGN*"],
+              kidRating: "GREEN",
+              notes: "Chop veg small; avoid too much chewiness."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "Mini Pasta Salad, Fruit, Cheese",
+              cuisine: "ITA",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Use small pasta shapes; keep dressing light."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Spanish Tortilla",
+              cuisine: "SPA",
+              allergens: ["GF", "NF"],
+              kidRating: "GREEN",
+              notes: "Soft potato and egg, cut into small wedges."
+            }
+          },
+          {
+            name: "Saturday",
+            breakfast: {
+              label: "Breakfast",
+              name: "Yogurt & Granola",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Soften granola slightly for younger kids."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Veggie Soup",
+              cuisine: "OTH",
+              allergens: ["NF", "VGN*"],
+              kidRating: "GREEN",
+              notes: "Blend lightly to reduce chunks."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "—",
+              cuisine: "BRI",
+              allergens: [],
+              kidRating: "GREEN",
+              notes: "No packed lunch needed at weekend."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Indian Biryani (Mild)",
+              cuisine: "IND",
+              allergens: ["GF*", "NF"],
+              kidRating: "RED",
+              notes: "Flavours can be complex; good for older kids, introduce slowly."
+            }
+          },
+          {
+            name: "Sunday",
+            breakfast: {
+              label: "Breakfast",
+              name: "French Toast",
+              cuisine: "BRI",
+              allergens: ["NF"],
+              kidRating: "GREEN",
+              notes: "Pan-fry until soft, not crispy; serve with fruit."
+            },
+            lunchAdult: {
+              label: "Lunch (Adults)",
+              name: "Roast Salmon & Vegetables",
+              cuisine: "BRI",
+              allergens: ["GF", "NF"],
+              kidRating: "GREEN",
+              notes: "Flake salmon carefully; vegetables soft."
+            },
+            lunchChild: {
+              label: "Packed Lunch",
+              name: "—",
+              cuisine: "BRI",
+              allergens: [],
+              kidRating: "GREEN",
+              notes: "No packed lunch needed at weekend."
+            },
+            dinner: {
+              label: "Dinner",
+              name: "Simple Sandwiches",
+              cuisine: "BRI",
+              allergens: [],
+              kidRating: "GREEN",
+              notes: "Keep fillings simple and soft."
+            }
+          }
+        ]
+      }
+    ];
+
+    // Global state
+    let currentWeekId = "week1";
+    let showKidApprovedOnly = false;
+    let showFavouritesOnly = false;
+    let favouriteMeals = new Set(JSON.parse(localStorage.getItem("mealplan_favourites") || "[]"));
+
+    // Generic recipe fallback
+    function getRecipe(mealName) {
+      if (recipeData[mealName]) return recipeData[mealName];
+      return {
+        ingredients: [
+          "See weekly shopping list for the core ingredients.",
+          "Adjust quantities based on your family size.",
+          "Include seasoning (salt/herbs/spices) to taste for adults; keep milder for children."
+        ],
+        steps: [
+          "Prepare and chop ingredients into child-friendly sizes.",
+          "Cook using the method implied by the meal name (e.g., bake, boil, sauté or assemble raw).",
+          "Always check temperature and texture are safe for young children before serving."
+        ]
+      };
+    }
+
+    function ratingClass(rating) {
+      if (rating === "GREEN") return "badge-rating-green";
+      if (rating === "AMBER") return "badge-rating-amber";
+      if (rating === "RED") return "badge-rating-red";
+      return "";
+    }
+
+    function renderWeekSelector() {
+      const container = document.getElementById("weekSelector");
+      container.innerHTML = "";
+      mealData.forEach((week) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "week-chip" + (week.id === currentWeekId ? " active" : "");
+        chip.dataset.weekId = week.id;
+        chip.innerHTML = `
+          <div>${week.name}</div>
+          <span>${week.focus}</span>
+        `;
+        chip.addEventListener("click", () => selectWeek(week.id));
+        container.appendChild(chip);
+      });
+    }
+
+    function renderWeek(weekId) {
+      currentWeekId = weekId || currentWeekId;
+      const container = document.getElementById("weekContainer");
+      const week = mealData.find(w => w.id === currentWeekId) || mealData[0];
+      container.innerHTML = "";
+      week.days.forEach(day => {
+        const card = document.createElement("div");
+        card.className = "day-card";
+        card.innerHTML = `
+          <div class="day-header">
+            <div class="day-name">${day.name}</div>
+            <div class="day-badge">${week.name}</div>
+          </div>
+          <div class="meal-rows">
+            ${renderMealBlock(day.breakfast)}
+            ${renderMealBlock(day.lunchAdult)}
+            ${renderMealBlock(day.lunchChild)}
+            ${renderMealBlock(day.dinner)}
+          </div>
+          <div class="note-area">
+            <div class="note-label">Notes for ${day.name} (${week.name})</div>
+            <textarea class="note-textarea" data-week-id="${week.id}" data-day-name="${day.name}"></textarea>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      // update shopping list
+      renderShoppingList(week);
+
+      // hydrate notes for this week
+      hydrateNotes(week);
+    }
+
+    function renderMealBlock(meal) {
+      if (!meal) return "";
+      if (showKidApprovedOnly && meal.kidRating !== "GREEN") return "";
+      if (showFavouritesOnly && !favouriteMeals.has(meal.name)) return "";
+      const allergens = (meal.allergens || []).join(", ");
+      const safeName = meal.name.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const isFav = favouriteMeals.has(meal.name);
+      return `
+        <div class="meal-row">
+          <div class="meal-main">
+            <div>
+              <div class="meal-label">${meal.label}</div>
+              <p class="meal-name" onclick="openRecipe('${meal.name.replace(/'/g, "\\'")}')">${safeName}</p>
+              <div class="meal-meta">
+                <span class="badge badge-cuisine">${meal.cuisine}</span>
+                ${allergens ? `<span class="badge">${allergens}</span>` : ""}
+                ${meal.kidRating ? `<span class="badge ${ratingClass(meal.kidRating)}">${meal.kidRating}</span>` : ""}
+              </div>
+              ${meal.notes ? `<div class="meal-notes">${meal.notes}</div>` : ""}
+            </div>
+            <button type="button" class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFavourite('${meal.name.replace(/'/g, "\\'")}')">★</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderShoppingList(week) {
+      const label = document.getElementById("shoppingWeekLabel");
+      const body = document.getElementById("shoppingBody");
+      label.textContent = week.name;
+      body.textContent = (week.shoppingList || []).join("\\n\\n");
+      body.dataset.raw = (week.shoppingList || []).join("\\n\\n");
+      const status = document.getElementById("copyStatus");
+      status.textContent = "";
+    }
+
+    function selectWeek(weekId) {
+      currentWeekId = weekId;
+      document.querySelectorAll(".week-chip").forEach(chip => {
+        chip.classList.toggle("active", chip.dataset.weekId === currentWeekId);
+      });
+      renderWeek(currentWeekId);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function copyShoppingList() {
+      const body = document.getElementById("shoppingBody");
+      const text = body.dataset.raw || body.textContent;
+      const status = document.getElementById("copyStatus");
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = "Copied!";
+      } catch (e) {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        status.textContent = "Copied!";
+      }
+      setTimeout(() => {
+        status.textContent = "";
+      }, 3000);
+    }
+
+    // Notes local storage helpers
+    function noteKey(weekId, dayName) {
+      return `mealplan_note_${weekId}_${dayName}`;
+    }
+
+    function hydrateNotes(week) {
+      const textareas = document.querySelectorAll(".note-textarea");
+      textareas.forEach(ta => {
+        const w = ta.dataset.weekId;
+        const d = ta.dataset.dayName;
+        const key = noteKey(w, d);
+        const stored = localStorage.getItem(key);
+        if (stored) ta.value = stored;
+        ta.addEventListener("change", () => {
+          localStorage.setItem(key, ta.value);
+        });
+        ta.addEventListener("blur", () => {
+          localStorage.setItem(key, ta.value);
+        });
+      });
+    }
+
+    // Favourites
+    function toggleFavourite(name) {
+      if (favouriteMeals.has(name)) {
+        favouriteMeals.delete(name);
+      } else {
+        favouriteMeals.add(name);
+      }
+      localStorage.setItem("mealplan_favourites", JSON.stringify(Array.from(favouriteMeals)));
+      renderWeek(currentWeekId);
+    }
+
+    // Recipe modal controls
+    function openRecipe(name) {
+      const { ingredients, steps } = getRecipe(name);
+      document.getElementById("recipeTitle").textContent = name;
+      const ingList = document.getElementById("recipeIngredients");
+      const stepList = document.getElementById("recipeSteps");
+      ingList.innerHTML = "";
+      stepList.innerHTML = "";
+      ingredients.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        ingList.appendChild(li);
+      });
+      steps.forEach(step => {
+        const li = document.createElement("li");
+        li.textContent = step;
+        stepList.appendChild(li);
+      });
+      document.getElementById("recipeModalBackdrop").classList.add("active");
+    }
+
+    function closeRecipe() {
+      document.getElementById("recipeModalBackdrop").classList.remove("active");
+    }
+
+    // Event listeners
+    document.getElementById("copyButton").addEventListener("click", copyShoppingList);
+    document.getElementById("recipeCloseBtn").addEventListener("click", closeRecipe);
+    document.getElementById("recipeModalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "recipeModalBackdrop") {
+        closeRecipe();
+      }
+    });
+
+    document.getElementById("filterKidApproved").addEventListener("change", (e) => {
+      showKidApprovedOnly = e.target.checked;
+      renderWeek(currentWeekId);
+    });
+
+    document.getElementById("filterFavourites").addEventListener("change", (e) => {
+      showFavouritesOnly = e.target.checked;
+      renderWeek(currentWeekId);
+    });
+
+    // Initial render
+    renderWeekSelector();
+    renderWeek(currentWeekId);
+  </script>
+</body>
+</html>
